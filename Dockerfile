@@ -27,7 +27,7 @@ RUN useradd --create-home --uid 1000 npu \
     && mkdir -p /out \
     && chown npu:npu /out
 
-# 프로그램, 미션 데이터, 오류 샘플, 테스트를 복사한다. (외부 라이브러리가 없어서 pip 설치 단계가 없다)
+# 프로그램, 예제 데이터, 오류 샘플, 테스트를 복사한다. (외부 라이브러리가 없어서 pip 설치 단계가 없다)
 COPY --chown=npu:npu main.py test_main.py data.json ./
 COPY --chown=npu:npu samples/ ./samples/
 
