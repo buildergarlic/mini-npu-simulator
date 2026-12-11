@@ -19,23 +19,23 @@ jobs:
       - name: 이미지 빌드
         run: docker build -t mini-npu-simulator .
 
-      - name: 단위 테스트 27개 (컨테이너 안)
+      - name: 컨테이너 단위 테스트
         run: docker run --rm --entrypoint python mini-npu-simulator -m unittest -v
 
-      - name: 모드 2 data.json 분석 — 6개 중 통과 3 / 실패 3 재현
+      - name: 합성 입력 파일 분석
         run: |
           printf '2\n0\n' | docker run --rm -i mini-npu-simulator | tee out1.txt
           grep -q "총 테스트: 6개" out1.txt
           grep -q "통과: 3개" out1.txt
           grep -q "실패: 3개" out1.txt
 
-      - name: 의도적 오류 데이터 — 중단 없이 케이스별 FAIL 처리
+      - name: 잘못된 입력의 예외 처리
         run: |
           printf '2\n0\n' | docker run --rm -i mini-npu-simulator samples/data_with_errors.json | tee out2.txt
           grep -q "총 테스트: 11개" out2.txt
           grep -q "실패: 9개" out2.txt
 
-      - name: 모드 4 FAIL 케이스 생성·대조 — 무작위 시드 3개, 모두 기대 결과와 일치
+      - name: 무작위 입력 재현성 확인
         run: |
           for seed in 1 42 $RANDOM; do
             docker run --rm mini-npu-simulator --fail-cases --seed "$seed" --count 60 | tee out5.txt
@@ -50,9 +50,9 @@ jobs:
           docker run --rm -v "$PWD/out:/out" mini-npu-simulator --fail-cases --seed 7 --count 20 --save /out/cases.json
           python3 -c "import json; d=json.load(open('out/cases.json')); assert d['seed']==7 and len(d['cases'])==20"
 
-      - name: 모드 1 미션 예시 (A 1.0 / B 5.0 → B)
+      - name: 직접 입력한 도형의 비교 결과 확인
         run: |
-          printf '1\n0 1 0\n1 1 1\n0 1 0\n1 0 1\n0 1 0\n1 0 1\n1 0 1\n0 1 0\n1 0 1\n0\n' \
+          printf '1\n0 0 0\n0 1 0\n0 0 0\n1 0 0\n0 0 0\n0 0 1\n1 0 0\n0 0 0\n0 0 1\n0\n' \
             | docker run --rm -i mini-npu-simulator | tee out3.txt
           grep -q "판정: B" out3.txt
 
