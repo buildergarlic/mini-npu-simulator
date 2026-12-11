@@ -27,7 +27,7 @@ class GridTest(unittest.TestCase):
         self.assertEqual(grid.get(0, 0), 0.0)
 
     def test_from_rows_supports_required_sizes(self):
-        for n in (3, 5, 13, 25):
+        for n in (3, 7, 9, 15):
             grid = main.Grid.from_rows([[1] * n for _ in range(n)])
             self.assertEqual(grid.size, n)
 
@@ -54,16 +54,16 @@ class MacTest(unittest.TestCase):
     CROSS = main.Grid.from_rows([[0, 1, 0], [1, 1, 1], [0, 1, 0]])
     X = main.Grid.from_rows([[1, 0, 1], [0, 1, 0], [1, 0, 1]])
 
-    def test_mission_examples(self):
-        self.assertEqual(main.mac_2d(self.CROSS, self.CROSS), 5.0)  # Case 1: 일치
-        self.assertEqual(main.mac_2d(self.CROSS, self.X), 1.0)  # Case 2: 불일치
+    def test_diagonal_and_axial_overlap(self):
+        self.assertEqual(main.mac_2d(self.CROSS, self.CROSS), 5.0)  # 동일한 두 도형
+        self.assertEqual(main.mac_2d(self.CROSS, self.X), 1.0)  # 가운데 칸만 겹치는 두 도형
 
     def test_size_mismatch_raises(self):
         with self.assertRaises(ValueError):
             main.mac_2d(self.CROSS, main.generate_cross(5))
 
     def test_flat_matches_2d_exactly(self):
-        for n in (3, 5, 13, 25):
+        for n in (3, 7, 9, 15):
             pattern, filt = main.generate_x(n), main.Grid.from_rows([[0.1] * n for _ in range(n)])
             self.assertEqual(main.mac_2d(pattern, filt), main.mac_flat(pattern.flatten(), filt.flatten()))
 
@@ -122,7 +122,7 @@ class InputTest(unittest.TestCase):
 
 class GeneratorTest(unittest.TestCase):
     def test_shapes(self):
-        for n in (3, 5, 13, 25, 101):
+        for n in (3, 7, 9, 15, 101):
             cross, x = main.generate_cross(n), main.generate_x(n)
             self.assertEqual(main.filter_weight(cross), 2 * n - 1)
             self.assertEqual(main.filter_weight(x), 2 * n - 1)
@@ -149,8 +149,8 @@ class JsonModeTest(unittest.TestCase):
         results = self.analyze(ROOT / "data.json")
         self.assertEqual(len(results), 6)
         passed = sorted(k for k, r in results.items() if r["passed"])
-        self.assertEqual(passed, ["size_13_1", "size_25_2", "size_5_2"])
-        for key in ("size_5_1", "size_13_2", "size_25_1"):
+        self.assertEqual(passed, ["size_15_2", "size_7_2", "size_9_2"])
+        for key in ("size_7_1", "size_9_1", "size_15_1"):
             self.assertEqual(results[key]["decision"], "UNDECIDED")
             self.assertEqual(results[key]["cause"], main.CAUSE_NUMERIC)
 
